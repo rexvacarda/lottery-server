@@ -1825,6 +1825,7 @@ app.get('/lottery/count/:productId', (req, res) => {
 const { sendEmail } = require('./sendgrid');
 
 app.post('/admin/send-bulk', async (req, res) => {
+  if (!isAdmin(req)) return res.status(403).send('Forbidden');
   const { recipients, subject, html } = req.body;
 
   if (!Array.isArray(recipients) || recipients.length === 0) {
