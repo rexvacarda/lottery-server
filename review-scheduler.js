@@ -30,6 +30,51 @@ function createReviewScheduler({
     };
   }
 
+  function validateConfig(config) {
+    const errors = [];
+
+    if (!Number.isFinite(Date.parse(config.startAt))) {
+      errors.push("Invalid REVIEW_START_AT");
+    }
+
+    const limits = [
+      ["delayDays", 7, 90],
+      ["fallbackDays", 45, 365],
+      ["cooldownDays", 90, 365],
+      ["dailyLimit", 1, 200],
+      ["intervalMinutes", 5, 1440]
+    ];
+
+    for (const [key, min, max] of limits) {
+      const value = config[key];
+
+      if (!Number.isInteger(value) ||
+          value < min || value > max) {
+        errors.push("Invalid " + key);
+      }
+    }
+
+    if (config.fallbackDays < config.delayDays) {
+      errors.push("Fallback shorter than delivery delay");
+    }
+
+    try {
+      const url = new URL(config.reviewUrl);
+
+      if (url.protocol !== "https:" ||
+          url.hostname !== "www.trustpilot.com" ||
+          url.pathname !== "/evaluate/smelltoimpress.com" ||
+          url.username || url.password ||
+          url.port || url.search || url.hash) {
+        errors.push("Invalid Trustpilot destination");
+      }
+    } catch {
+      errors.push("Invalid REVIEW_TRUSTPILOT_URL");
+    }
+
+    return errors;
+  }
+
   async function scan() {
     const config = getConfig();
 
@@ -47,6 +92,17 @@ function createReviewScheduler({
 
     if (!Number.isFinite(Date.parse(config.startAt))) {
       return { status: "missing_start_date" };
+    }
+
+    const errors = validateConfig(config);
+
+    if (errors.length) {
+      console.error("[REVIEW] Invalid configuration:", errors);
+
+      return {
+        status: "invalid_configuration",
+        errors
+      };
     }
 
     running = true;
@@ -210,7 +266,7 @@ function createReviewScheduler({
     timer = null;
   }
 
-  return { scan, start, stop, getConfig };
+  return { scan, start, stop, getConfig, validateConfig };
 }
 
 module.exports = { createReviewScheduler };

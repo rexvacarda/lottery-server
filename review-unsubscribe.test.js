@@ -2,50 +2,124 @@
 
 const assert = require("node:assert/strict");
 const crypto = require("node:crypto");
+const express = require("express");
+
 const {
   createReviewUnsubscribe
 } = require("./review-unsubscribe");
 
-const unsub = createReviewUnsubscribe(
-  {},
-  crypto.randomBytes(32).toString("hex"),
-  "https://example.com"
-);
+async function main() {
+  const app = express();
+  const unsubscribed = new Set();
 
-const url = new URL(
-  unsub.buildLink("Customer@example.com")
-);
+  const store = {
+    async unsubscribe(email) {
+      unsubscribed.add(email);
+    }
+  };
 
-const email = url.searchParams.get("e");
-const token = url.searchParams.get("t");
+  const secret = crypto.randomBytes(32).toString("hex");
 
-assert.equal(email, "customer@example.com");
-console.log("PASS: Email normalization");
+  const unsub = createReviewUnsubscribe(
+    store,
+    secret,
+    "https://example.com"
+  );
 
-assert.equal(unsub.verify(email, token), true);
-console.log("PASS: Valid unsubscribe signature");
+  const url = new URL(
+    unsub.buildLink("Customer@example.com")
+  );
 
-assert.equal(
-  unsub.verify("other@example.com", token),
-  false
-);
-console.log("PASS: Modified email rejected");
+  const token = url.searchParams.get("token");
 
-assert.equal(unsub.verify(email, "invalid"), false);
-console.log("PASS: Invalid signature rejected");
+  assert.equal(
+    unsub.decryptEmail(token),
+    "customer@example.com"
+  );
+  console.log("PASS: Email normalization");
 
-assert.throws(() =>
-  createReviewUnsubscribe({}, "", "https://example.com")
-);
-console.log("PASS: Missing secret protection");
+  assert.equal(url.searchParams.get("e"), null);
+  assert.ok(!url.toString().includes("customer@example.com"));
+  console.log("PASS: Email privacy");
 
-assert.throws(() =>
-  createReviewUnsubscribe(
-    {},
-    crypto.randomBytes(32).toString("hex"),
-    "http://example.com"
-  )
-);
-console.log("PASS: HTTPS enforcement");
+  assert.equal(unsub.decryptEmail("invalid"), null);
+  console.log("PASS: Invalid token rejected");
 
-console.log("ALL UNSUBSCRIBE TESTS PASSED");
+  assert.throws(() =>
+    createReviewUnsubscribe({}, "", "https://example.com")
+  );
+  console.log("PASS: Missing secret protection");
+
+  assert.throws(() =>
+    createReviewUnsubscribe({}, secret, "http://example.com")
+  );
+  console.log("PASS: HTTPS enforcement");
+
+  unsub.register(app);
+
+  const server = await new Promise(resolve => {
+    const instance = app.listen(0, "127.0.0.1", () => {
+      resolve(instance);
+    });
+  });
+
+  try {
+    const base = `http://127.0.0.1:${server.address().port}`;
+    const endpoint = base + url.pathname + url.search;
+
+    const page = await fetch(endpoint);
+
+    assert.equal(page.status, 200);
+    assert.equal(page.headers.get("cache-control"), "no-store");
+    assert.equal(page.headers.get("referrer-policy"), "no-referrer");
+    assert.match(await page.text(), /Unsubscribe/i);
+    assert.equal(unsubscribed.size, 0);
+
+    console.log("PASS: Confirmation page");
+    console.log("PASS: GET request cannot unsubscribe customer");
+
+    const invalid = await fetch(
+      base + "/review/unsubscribe?token=invalid"
+    );
+
+    assert.equal(invalid.status, 400);
+    console.log("PASS: Invalid GET rejected");
+
+    const invalidPost = await fetch(
+      base + "/review/unsubscribe?token=invalid",
+      { method: "POST" }
+    );
+
+    assert.equal(invalidPost.status, 400);
+    assert.equal(unsubscribed.size, 0);
+    console.log("PASS: Invalid POST rejected");
+
+    const confirmed = await fetch(endpoint, {
+      method: "POST"
+    });
+
+    assert.equal(confirmed.status, 200);
+    assert.ok(unsubscribed.has("customer@example.com"));
+
+    console.log("PASS: Customer successfully unsubscribed");
+
+    const repeated = await fetch(endpoint, {
+      method: "POST"
+    });
+
+    assert.equal(repeated.status, 200);
+    assert.equal(unsubscribed.size, 1);
+
+    console.log("PASS: Repeated unsubscribe safe");
+
+  } finally {
+    await new Promise(resolve => server.close(resolve));
+  }
+
+  console.log("ALL UNSUBSCRIBE TESTS PASSED");
+}
+
+main().catch(error => {
+  console.error(error);
+  process.exitCode = 1;
+});
