@@ -1,4 +1,4 @@
-﻿"use strict";
+"use strict";
 
 const { evaluateOrder } = require("./review-collector");
 const { fetchReviewOrders } = require("./review-shopify");
@@ -41,7 +41,7 @@ function createReviewScheduler({
       return { status: "disabled" };
     }
 
-    if (!config.dryRun) {
+    if (!config.dryRun && env.REVIEW_LIVE_APPROVED !== "true") {
       return { status: "live_sending_locked" };
     }
 
@@ -53,7 +53,7 @@ function createReviewScheduler({
 
     const result = {
       status: "completed",
-      dryRun: true,
+      dryRun: config.dryRun,
       scanned: 0,
       eligible: 0,
       skipped: 0,
@@ -61,7 +61,7 @@ function createReviewScheduler({
       consentMissing: 0,
       unsupportedLocale: 0,
       wouldSend: 0,
-      sent: 0
+      sent: 0, blocked: 0, uncertain: 0
     };
 
     try {
@@ -105,10 +105,57 @@ function createReviewScheduler({
           continue;
         }
 
-        result.wouldSend++;
+                if (config.dryRun) {
+          result.wouldSend++;
+          continue;
+        }
+
+        if (result.sent + result.uncertain >= config.dailyLimit) {
+          break;
+        }
+
+        const reserved = await store.reserve({
+          id: order.id,
+          customerId: order.customer?.id || null,
+          email: order.email,
+          locale: email.locale,
+          reason: eligibility.reason
+        }, config);
+
+        if (!reserved) {
+          result.blocked++;
+          continue;
+        }
+
+        if (await store.isUnsubscribed(order.email)) {
+          await store.markUncertain(order.id);
+          result.blocked++;
+          continue;
+        }
+
+        try {
+          const response = await sendEmail({
+            to: order.email,
+            subject: email.subject,
+            html: email.html,
+            text: email.text
+          });
+
+          if (response?.accepted !== true) {
+            throw new Error("Email acceptance not confirmed");
+          }
+
+          await store.markSent(order.id);
+          result.sent++;
+
+        } catch {
+          await store.markUncertain(order.id);
+          result.uncertain++;
+          console.error("[REVIEW] Invitation outcome uncertain");
+        }
       }
 
-      console.log("[REVIEW] Dry run:", JSON.stringify(result));
+      console.log("[REVIEW] Scan:", JSON.stringify(result));
 
       return result;
 
