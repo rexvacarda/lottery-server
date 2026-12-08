@@ -1846,6 +1846,12 @@ app.get('/', (_req, res) => res.json({ ok: true, service: 'lottery+bis', version
 app.get('/health', (_req, res) => res.json({ ok: true, service: 'lottery+bis', version: 1 }));
 
 // ---------- Start server ----------
+const { initializeReviewCollector } = require("./review-integration");
+
+initializeReviewCollector(app, db).catch(() => {
+  console.error("[REVIEW] Initialization failed; existing services remain active");
+});
+
 app.listen(port, host, () => {
   console.log(`✅ Lottery/BIS server listening on ${host}:${port}`);
 });
