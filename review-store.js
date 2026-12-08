@@ -1,4 +1,4 @@
-﻿"use strict";
+"use strict";
 
 function createReviewStore(db) {
   const run = (sql, params = []) =>
@@ -133,6 +133,58 @@ function createReviewStore(db) {
     return result.changes === 1;
   }
 
+  async function createPreview(config, now = Date.now()) {
+    const orders = new Set();
+    const emails = new Set();
+    const customers = new Set();
+
+    const cutoff = now - config.cooldownDays * 86400000;
+    const day = new Date(now);
+    day.setUTCHours(0, 0, 0, 0);
+
+    const count = await get(`
+      SELECT COUNT(*) AS total
+      FROM review_invitations
+      WHERE reserved_at >= ?
+    `, [day.getTime()]);
+
+    let used = count.total;
+
+    return async function preview(order) {
+      const email = normalize(order.email);
+      const customerId = order.customerId || null;
+
+      if (!order.id || !email ||
+          used >= config.dailyLimit ||
+          orders.has(order.id) ||
+          emails.has(email) ||
+          (customerId && customers.has(customerId))) {
+        return false;
+      }
+
+      if (await isUnsubscribed(email)) return false;
+
+      const existing = await get(`
+        SELECT 1 FROM review_invitations
+        WHERE order_id = ?
+        OR (
+          (email = ? OR customer_id = ?)
+          AND reserved_at >= ?
+        )
+        LIMIT 1
+      `, [order.id, email, customerId, cutoff]);
+
+      if (existing) return false;
+
+      orders.add(order.id);
+      emails.add(email);
+      if (customerId) customers.add(customerId);
+
+      used++;
+      return true;
+    };
+  }
+
   async function markSent(orderId) {
     await run(`
       UPDATE review_invitations
@@ -163,6 +215,7 @@ function createReviewStore(db) {
   return {
     init,
     reserve,
+    createPreview,
     markSent,
     markUncertain,
     isUnsubscribed,

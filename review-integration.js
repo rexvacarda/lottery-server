@@ -1,4 +1,4 @@
-﻿"use strict";
+"use strict";
 
 const { createReviewStore } = require("./review-store");
 const { createReviewUnsubscribe } = require("./review-unsubscribe");
@@ -6,8 +6,9 @@ const { createReviewScheduler } = require("./review-scheduler");
 const { sendReviewEmail } = require("./review-sendgrid");
 
 async function initializeReviewCollector(app, db) {
-  if (process.env.REVIEW_ENABLED !== "true") {
-    console.log("[REVIEW] Collector disabled");
+  if (!process.env.REVIEW_UNSUB_SECRET &&
+      process.env.REVIEW_ENABLED !== "true") {
+    console.log("[REVIEW] Collector not configured");
     return;
   }
 

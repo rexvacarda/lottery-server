@@ -1,4 +1,4 @@
-﻿"use strict";
+"use strict";
 
 const assert = require("node:assert/strict");
 const sqlite3 = require("sqlite3");
@@ -84,7 +84,8 @@ async function main() {
 
     let result = await scheduler.scan();
 
-    assert.equal(result.wouldSend, 3);
+    assert.equal(result.wouldSend, 2);
+    assert.equal(result.blocked, 1);
     assert.equal(result.consentMissing, 1);
     assert.equal(attempts, 0);
     assert.equal((await store.stats()).total, 0);

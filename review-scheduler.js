@@ -65,6 +65,10 @@ function createReviewScheduler({
     };
 
     try {
+      const preview = config.dryRun
+        ? await store.createPreview(config)
+        : null;
+
       for await (const order of fetchOrders(config.startAt)) {
         result.scanned++;
 
@@ -106,7 +110,18 @@ function createReviewScheduler({
         }
 
                 if (config.dryRun) {
-          result.wouldSend++;
+          const allowed = await preview({
+            id: order.id,
+            customerId: order.customer?.id || null,
+            email: order.email
+          });
+
+          if (allowed) {
+            result.wouldSend++;
+          } else {
+            result.blocked++;
+          }
+
           continue;
         }
 

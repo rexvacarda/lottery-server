@@ -1,4 +1,4 @@
-﻿"use strict";
+"use strict";
 
 const crypto = require("node:crypto");
 
@@ -36,18 +36,66 @@ function createReviewUnsubscribe(store, secret, baseUrl) {
     );
   }
 
+  const key = crypto.createHash("sha256")
+    .update("review-unsubscribe-encryption:" + secret)
+    .digest();
+
+  function encryptEmail(email) {
+    const iv = crypto.randomBytes(12);
+    const cipher = crypto.createCipheriv("aes-256-gcm", key, iv);
+
+    const encrypted = Buffer.concat([
+      cipher.update(normalize(email), "utf8"),
+      cipher.final()
+    ]);
+
+    return Buffer.concat([
+      iv,
+      cipher.getAuthTag(),
+      encrypted
+    ]).toString("base64url");
+  }
+
+  function decryptEmail(token) {
+    try {
+      if (typeof token !== "string" ||
+          token.length > 2048 ||
+          !/^[A-Za-z0-9_-]+$/.test(token)) {
+        return null;
+      }
+
+      const data = Buffer.from(token, "base64url");
+
+      if (data.length <= 28) return null;
+
+      const decipher = crypto.createDecipheriv(
+        "aes-256-gcm", key, data.subarray(0, 12)
+      );
+
+      decipher.setAuthTag(data.subarray(12, 28));
+
+      const email = Buffer.concat([
+        decipher.update(data.subarray(28)),
+        decipher.final()
+      ]).toString("utf8");
+
+      return email && email.includes("@") ? email : null;
+    } catch {
+      return null;
+    }
+  }
+
   function buildLink(email) {
     const url = new URL("/review/unsubscribe", base);
-    url.searchParams.set("e", normalize(email));
-    url.searchParams.set("t", sign(email));
+    url.searchParams.set("token", encryptEmail(email));
     return url.toString();
   }
 
   function register(app) {
     app.get("/review/unsubscribe", (req, res) => {
-      const { e, t } = req.query;
+      const e = decryptEmail(req.query.token);
 
-      if (typeof e !== "string" || !verify(e, t)) {
+      if (!e) {
         return res.status(400).send("Invalid unsubscribe link.");
       }
 
@@ -76,9 +124,9 @@ function createReviewUnsubscribe(store, secret, baseUrl) {
     });
 
     app.post("/review/unsubscribe", async (req, res) => {
-      const { e, t } = req.query;
+      const e = decryptEmail(req.query.token);
 
-      if (typeof e !== "string" || !verify(e, t)) {
+      if (!e) {
         return res.status(400).send("Invalid unsubscribe link.");
       }
 
@@ -92,7 +140,7 @@ function createReviewUnsubscribe(store, secret, baseUrl) {
     });
   }
 
-  return { buildLink, verify, register };
+  return { buildLink, verify, decryptEmail, register };
 }
 
 module.exports = { createReviewUnsubscribe };
