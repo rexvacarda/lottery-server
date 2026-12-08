@@ -1,4 +1,4 @@
-﻿"use strict";
+"use strict";
 
 const templates = {
   en: [
@@ -8,28 +8,28 @@ const templates = {
     "Unsubscribe from review invitations"
   ],
   fr: [
-    "Votre experience avec SmellToImpress",
-    "Nous aimerions connaitre votre avis sincere sur votre experience avec SmellToImpress.",
+    "Votre expérience avec SmellToImpress",
+    "Nous aimerions connaître votre avis sincère sur votre expérience avec SmellToImpress.",
     "Donner votre avis",
-    "Se desabonner des invitations"
+    "Se désabonner des invitations à donner un avis"
   ],
   de: [
     "Ihre Erfahrung mit SmellToImpress",
-    "Wir freuen uns ueber Ihre ehrliche Meinung zu Ihrer Erfahrung mit SmellToImpress.",
+    "Wir freuen uns über Ihre ehrliche Meinung zu Ihrer Erfahrung mit SmellToImpress.",
     "Bewertung schreiben",
     "Von Bewertungseinladungen abmelden"
   ],
   es: [
     "Tu experiencia con SmellToImpress",
-    "Nos gustaria conocer tu opinion sincera sobre tu experiencia con SmellToImpress.",
-    "Escribir una opinion",
-    "Cancelar las invitaciones"
+    "Nos gustaría conocer tu opinión sincera sobre tu experiencia con SmellToImpress.",
+    "Escribir una opinión",
+    "Cancelar las invitaciones a opinar"
   ],
   it: [
     "La tua esperienza con SmellToImpress",
     "Ci piacerebbe conoscere la tua opinione sincera sulla tua esperienza con SmellToImpress.",
     "Scrivi una recensione",
-    "Annulla le iscrizioni agli inviti"
+    "Annulla gli inviti a lasciare recensioni"
   ],
   nl: [
     "Uw ervaring met SmellToImpress",
@@ -39,13 +39,13 @@ const templates = {
   ],
   sv: [
     "Din upplevelse med SmellToImpress",
-    "Vi vill garna hora din arliga asikt om din upplevelse med SmellToImpress.",
-    "Skriv ett omdome",
+    "Vi vill gärna höra din ärliga åsikt om din upplevelse med SmellToImpress.",
+    "Skriv ett omdöme",
     "Avsluta recensionsinbjudningar"
   ],
   da: [
     "Din oplevelse med SmellToImpress",
-    "Vi vil gerne hore din aerlige mening om din oplevelse med SmellToImpress.",
+    "Vi vil gerne høre din ærlige mening om din oplevelse med SmellToImpress.",
     "Skriv en anmeldelse",
     "Afmeld anmeldelsesinvitationer"
   ],
@@ -57,35 +57,126 @@ const templates = {
   ],
   nb: [
     "Din opplevelse med SmellToImpress",
-    "Vi vil gjerne hore din aerlige mening om din opplevelse med SmellToImpress.",
+    "Vi vil gjerne høre din ærlige mening om din opplevelse med SmellToImpress.",
     "Skriv en anmeldelse",
     "Meld deg av anmeldelsesinvitasjoner"
   ],
   pt: [
-    "A sua experiencia com SmellToImpress",
-    "Gostariamos de conhecer a sua opiniao sincera sobre a sua experiencia com SmellToImpress.",
-    "Escrever uma avaliacao",
-    "Cancelar convites para avaliacoes"
+    "A sua experiência com SmellToImpress",
+    "Gostaríamos de conhecer a sua opinião sincera sobre a sua experiência com SmellToImpress.",
+    "Escrever uma avaliação",
+    "Cancelar convites para avaliações"
   ],
   cs: [
-    "Vase zkusenost se SmellToImpress",
-    "Radi bychom znali Vas uprimny nazor na Vasi zkusenost se SmellToImpress.",
+    "Vaše zkušenost se SmellToImpress",
+    "Rádi bychom znali Váš upřímný názor na Vaši zkušenost se SmellToImpress.",
     "Napsat recenzi",
-    "Odhlasit pozvanky k recenzim"
+    "Odhlásit pozvánky k recenzím"
   ],
   sk: [
-    "Vasa skusenost so SmellToImpress",
-    "Radi by sme poznali Vas uprimny nazor na Vasu skusenost so SmellToImpress.",
-    "Napisat recenziu",
-    "Odhlasit pozvanky na recenzie"
+    "Vaša skúsenosť so SmellToImpress",
+    "Radi by sme poznali Váš úprimný názor na Vašu skúsenosť so SmellToImpress.",
+    "Napísať recenziu",
+    "Odhlásiť pozvánky na recenzie"
   ],
   pl: [
-    "Twoje doswiadczenie ze SmellToImpress",
-    "Chcielibysmy poznac Twoja szczera opinie o doswiadczeniu ze SmellToImpress.",
-    "Napisz opinie",
-    "Zrezygnuj z zaproszen"
+    "Twoje doświadczenie ze SmellToImpress",
+    "Chcielibyśmy poznać Twoją szczerą opinię o doświadczeniu ze SmellToImpress.",
+    "Napisz opinię",
+    "Zrezygnuj z zaproszeń do wystawienia opinii"
+  ],
+  hu: [
+    "Tapasztalata a SmellToImpress webáruházzal",
+    "Szeretnénk megismerni őszinte véleményét a SmellToImpress webáruházzal kapcsolatos tapasztalatairól.",
+    "Értékelés írása",
+    "Leiratkozás az értékelési meghívókról"
+  ],
+  ro: [
+    "Experiența dumneavoastră cu SmellToImpress",
+    "Ne-ar plăcea să aflăm opinia dumneavoastră sinceră despre experiența cu SmellToImpress.",
+    "Scrieți o recenzie",
+    "Dezabonare de la invitațiile pentru recenzii"
+  ],
+  el: [
+    "Η εμπειρία σας με το SmellToImpress",
+    "Θα θέλαμε να μάθουμε την ειλικρινή γνώμη σας για την εμπειρία σας με το SmellToImpress.",
+    "Γράψτε μια αξιολόγηση",
+    "Κατάργηση εγγραφής από προσκλήσεις αξιολόγησης"
+  ],
+  bg: [
+    "Вашият опит със SmellToImpress",
+    "Бихме искали да научим Вашето искрено мнение за опита Ви със SmellToImpress.",
+    "Напишете отзив",
+    "Отписване от покани за отзиви"
+  ],
+  sl: [
+    "Vaša izkušnja s SmellToImpress",
+    "Veseli bomo vašega iskrenega mnenja o izkušnji s SmellToImpress.",
+    "Napišite oceno",
+    "Odjava od povabil k ocenjevanju"
+  ],
+  hr: [
+    "Vaše iskustvo sa SmellToImpress",
+    "Željeli bismo čuti vaše iskreno mišljenje o iskustvu sa SmellToImpress.",
+    "Napišite recenziju",
+    "Odjava od poziva za recenzije"
+  ],
+  lt: [
+    "Jūsų patirtis su SmellToImpress",
+    "Norėtume išgirsti nuoširdžią jūsų nuomonę apie patirtį su SmellToImpress.",
+    "Parašyti atsiliepimą",
+    "Atsisakyti kvietimų palikti atsiliepimus"
+  ],
+  lv: [
+    "Jūsu pieredze ar SmellToImpress",
+    "Mēs vēlētos uzzināt jūsu godīgo viedokli par pieredzi ar SmellToImpress.",
+    "Rakstīt atsauksmi",
+    "Atteikties no atsauksmju uzaicinājumiem"
+  ],
+  et: [
+    "Teie kogemus SmellToImpressiga",
+    "Soovime kuulda teie ausat arvamust oma kogemuse kohta SmellToImpressiga.",
+    "Kirjuta arvustus",
+    "Loobu arvustuste kutsetest"
+  ],
+  ja: [
+    "SmellToImpressのご利用について",
+    "SmellToImpressをご利用いただいた際の率直なご感想をお聞かせください。",
+    "レビューを書く",
+    "レビュー依頼メールの配信停止"
+  ],
+  ko: [
+    "SmellToImpress 이용 경험",
+    "SmellToImpress 이용 경험에 대한 솔직한 의견을 듣고 싶습니다.",
+    "리뷰 작성하기",
+    "리뷰 요청 이메일 수신 거부"
+  ],
+  zh: [
+    "您在 SmellToImpress 的购物体验",
+    "我们希望听到您对 SmellToImpress 购物体验的真实反馈。",
+    "撰写评价",
+    "取消订阅评价邀请"
+  ],
+  ar: [
+    "تجربتك مع SmellToImpress",
+    "نود معرفة رأيك الصادق حول تجربتك مع SmellToImpress.",
+    "اكتب تقييمًا",
+    "إلغاء الاشتراك في دعوات التقييم"
+  ],
+  he: [
+    "החוויה שלך עם SmellToImpress",
+    "נשמח לשמוע את דעתך הכנה על החוויה שלך עם SmellToImpress.",
+    "כתיבת ביקורת",
+    "ביטול הרשמה להזמנות לכתיבת ביקורות"
+  ],
+  tr: [
+    "SmellToImpress deneyiminiz",
+    "SmellToImpress deneyiminiz hakkındaki dürüst görüşlerinizi duymak isteriz.",
+    "Değerlendirme yazın",
+    "Değerlendirme davetlerinden çıkın"
   ]
 };
+
 
 function escapeHtml(value) {
   return String(value).replace(/[&<>"']/g, c => ({
@@ -114,7 +205,7 @@ function buildReviewEmail({
     .toLowerCase()
     .split(/[-_]/)[0];
 
-  const selected = templates[language] ? language : "en";
+  const selected = Object.hasOwn(templates, language) ? language : "en";
 
   const [subject, message, button, unsubscribe] =
     templates[selected];
@@ -124,7 +215,7 @@ function buildReviewEmail({
 
   const html = `
   <!DOCTYPE html>
-  <html lang="${selected}">
+  <html lang="${selected}" dir="${["ar","he"].includes(selected) ? "rtl" : "ltr"}">
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <body style="margin:0;background:#f5f5f5;font-family:Arial,sans-serif">
